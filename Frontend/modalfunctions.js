@@ -49,9 +49,15 @@ function openEditTodoModal(taskId, taskText, priorityId, categoryId) {
     document.getElementById("editCategory").value = categoryId;
     document.getElementById("editTodoModal").classList.add('active');
 }
-document.getElementById("closeEditTodoModal").onclick = function() {
-    document.getElementById("editTodoModal").classList.remove('active');
-}
 document.getElementById("closeEditTodoModalBtn").onclick = function() {
     document.getElementById("editTodoModal").classList.remove('active');
+}
+
+// ToDo leírás
+function openDescriptionModal(event) {
+    event.preventDefault();
+    document.getElementById("descriptionModal").classList.add('active');
+}
+function closeDescriptionModalBtn() {
+    document.getElementById("descriptionModal").classList.remove('active');
 }

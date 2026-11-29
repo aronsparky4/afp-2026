@@ -162,6 +162,9 @@
                         <!-- ToDo kategória és fontosság -->
                         <span class="tag tag-feature"><?= htmlspecialchars($task['priority_name']) ?></span>
                         <span class="tag tag-feature"><?= $task['is_done'] ? 'Kész' : 'Nincs kész' ?></span>
+                        <!-- ToDo leírás -->
+                        <a class="btn btn-secondary" onclick="openDescriptionModal(event)" style="font-family: -apple-system, BlinkMacSystemFont, 
+                        Segoe UI, Roboto, Helvetica, Arial, sans-serif;">Leírás</a>
                         <!-- ToDo késznek jelölés gomb -->
                         <form action="../Backend/isDone.php" method="POST">
                             <input type="hidden" name="is_done" value="<?= $task['is_done'] ? 0 : 1 ?>">
@@ -265,6 +268,9 @@
                 <label for="editToDoInput">ToDo szövege:</label>
                 <input type="text" id="editToDoInput" name="toDoInput" class="form-control" required>
                 <br></br>
+                <label for="editDescriptionInput">ToDo leírása:</label>
+                <textarea id="editDescriptionInput" name="descriptionInput" class="form-control"></textarea>
+                <br></br>
                 <label for="editFontossagi">Fontosság:</label>
                 <select name="fontossagi" id="editFontossagi" class="form-control">
                     <option value="5">Rendkívül fontos</option>
@@ -284,6 +290,22 @@
                 <button type="button" class="btn btn-cancel" id="closeEditTodoModalBtn" style="font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif;">Mégse</button>
                 <button type="submit" class="btn" style="font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif;">Mentés</button>
             </form>
+        </div>
+    </div>
+
+    <!-- ToDo leírás modal -->
+    <div class="modal-overlay" id="descriptionModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Az adott ToDonak a leírása</h3>
+            </div>
+            <div class="modal-body">
+                <p id="descriptionContent">Itt jelenik meg a ToDo leírása.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" onclick="closeDescriptionModalBtn()" class="btn btn-cancel" style="margin-top: 10px;" id="closeDescriptionModalBtn" 
+                style="font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif;">Bezárás</button>
+            </div>
         </div>
     </div>
 <script src="modalfunctions.js"></script>
