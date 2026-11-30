@@ -213,8 +213,11 @@
                 <h3>Új ToDo létrehozása</h3>
             </div>
             <form id="taskForm" method="POST" action="../Backend/addToDo.php">
-                <label for="toDoInput">ToDo szövege:</label>
+                <label for="toDoInput">ToDo Címe:</label>
                 <input type="text" id="toDoInput" name="toDoInput"  class="form-control" required>
+                <br></br>
+                <label for="editDescriptionInput">ToDo leírása:</label>
+                <textarea id="editDescriptionInput" name="descriptionInput" class="form-control" style="resize: vertical;"></textarea>
                 <br></br>
                 <label for="fontossagi">Fontosság:</label>
                 <select name="fontossagi" id="fontossagi" class="form-control">
@@ -269,7 +272,7 @@
                 <input type="text" id="editToDoInput" name="toDoInput" class="form-control" required>
                 <br></br>
                 <label for="editDescriptionInput">ToDo leírása:</label>
-                <textarea id="editDescriptionInput" name="descriptionInput" class="form-control"></textarea>
+                <textarea id="editDescriptionInput" name="descriptionInput" class="form-control" style="resize: vertical;"></textarea>
                 <br></br>
                 <label for="editFontossagi">Fontosság:</label>
                 <select name="fontossagi" id="editFontossagi" class="form-control">
