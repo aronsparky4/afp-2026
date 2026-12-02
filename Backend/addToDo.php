@@ -6,13 +6,14 @@
 
     if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
-        if (!isset($_POST["toDoInput"]) || !isset($_POST["fontossagi"]) || !isset($_POST["category"])) {
+        if (!isset($_POST["titleInput"]) && !isset($_POST["toDoInput"]) || !isset($_POST["fontossagi"]) || !isset($_POST["category"])) {
             Header("Location: ../Frontend/index_v2.php?hiba=missing");
             exit;
         }
         else {
-            $toDo =  trim($_POST["toDoInput"]);
-            if (empty($toDo)) {
+            $title = trim($_POST["titleInput"] ?? $_POST["toDoInput"]);
+            $toDo = trim($_POST["descriptionInput"] ?? $_POST["toDoInput"] ?? "");
+            if ($title === "") {
                 Header("Location: ../Frontend/index_v2.php?hiba=empty");
                 exit;
             }
@@ -34,7 +35,7 @@
             $team_result = $lekerdezes->get_result();
 
             if ($team_result->num_rows == 0) {
-                Header("Location: ../Frontend/index_v2.php?hiba=invalid");
+                Header("Location: ../Frontend/index_v2.php?hiba=invalid_team");
                 exit;
             }
 
@@ -57,8 +58,8 @@
             }
         }
 
-        $lekerdezes = $connection->prepare("SELECT id FROM tasks WHERE user_id = ? AND task = ? AND category_id = ? AND priority_id = ?  AND team_id <=> ?" );
-        $lekerdezes->bind_param("isiis", $_SESSION['user_id'], $toDo, $category, $fontossagi, $team_id);
+        $lekerdezes = $connection->prepare("SELECT id FROM tasks WHERE user_id = ? AND title = ? AND task = ? AND category_id = ? AND priority_id = ? AND team_id <=> ?");
+        $lekerdezes->bind_param("issiii", $_SESSION['user_id'], $title, $toDo, $category, $fontossagi, $team_id);
         $lekerdezes->execute();
         $result = $lekerdezes->get_result();
 
@@ -66,8 +67,8 @@
             Header("Location: ../Frontend/index_v2.php?hiba=exists");
             exit;
         } else {
-            $lekerdezes = $connection->prepare("INSERT INTO tasks (user_id, task, category_id, priority_id, team_id) VALUES (?, ?, ?, ?, ?)");
-            $lekerdezes->bind_param("isiis", $_SESSION['user_id'], $toDo, $category, $fontossagi, $team_id);
+            $lekerdezes = $connection->prepare("INSERT INTO tasks (user_id, title, task, category_id, priority_id, team_id) VALUES (?, ?, ?, ?, ?, ?)");
+            $lekerdezes->bind_param("issiii", $_SESSION['user_id'], $title, $toDo, $category, $fontossagi, $team_id);
             try {if ($lekerdezes->execute()) {
                 header("Location: ../Frontend/index_v2.php?message=success");
                 exit();

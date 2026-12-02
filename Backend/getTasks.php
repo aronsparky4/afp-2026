@@ -4,7 +4,7 @@
 
     OnlyLoggedIn();
 
-    $sql = "SELECT tasks.id, tasks.task, categories.category_name, priorities.priority_name, tasks.is_done FROM tasks 
+    $sql = "SELECT tasks.id, tasks.title, tasks.task, categories.category_name, priorities.priority_name, tasks.is_done FROM tasks
             JOIN categories ON tasks.category_id = categories.id
             JOIN priorities ON tasks.priority_id = priorities.id 
             WHERE tasks.user_id = ?";

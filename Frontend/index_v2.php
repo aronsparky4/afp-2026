@@ -135,14 +135,14 @@
 
                 <?php
                 if (!empty($_SESSION["team_id"])) {
-                    $sql = "SELECT tasks.id, tasks.task, categories.category_name, priorities.priority_name, tasks.is_done, categories.id as category_id, priorities.id as priority_id FROM tasks 
+                    $sql = "SELECT tasks.id, tasks.title, tasks.task, categories.category_name, priorities.priority_name, tasks.is_done, categories.id as category_id, priorities.id as priority_id FROM tasks
                     JOIN categories ON tasks.category_id = categories.id
                     JOIN priorities ON tasks.priority_id = priorities.id 
                     WHERE categories.id = ? AND tasks.team_id = ?";
                     $lekerdezes = $connection->prepare($sql);
                     $lekerdezes->bind_param("ii",$category['id'], $_SESSION['team_id']);
                 } else {
-                    $sql = "SELECT tasks.id, tasks.task, categories.category_name, priorities.priority_name, tasks.is_done, categories.id as category_id, priorities.id as priority_id FROM tasks 
+                    $sql = "SELECT tasks.id, tasks.title, tasks.task, categories.category_name, priorities.priority_name, tasks.is_done, categories.id as category_id, priorities.id as priority_id FROM tasks
                     JOIN categories ON tasks.category_id = categories.id
                     JOIN priorities ON tasks.priority_id = priorities.id 
                     WHERE tasks.user_id = ? AND categories.id = ? AND tasks.team_id IS NULL";
@@ -156,14 +156,15 @@
                     <p>Nincsenek feladatok ebben a kategóriában.</p>
                 <?php endif; ?>
                 <?php foreach ($tasks as $task): ?>
+                    <?php $taskTitle = $task['title'] !== '' ? $task['title'] : $task['task']; ?>
                     <div class="card" style='margin-bottom: 10px;'>
                         <!-- ToDo szöveg -->
-                        <span><?= htmlspecialchars($task['task']) ?></span>
+                        <span><?= htmlspecialchars($taskTitle) ?></span>
                         <!-- ToDo kategória és fontosság -->
                         <span class="tag tag-feature"><?= htmlspecialchars($task['priority_name']) ?></span>
                         <span class="tag tag-feature"><?= $task['is_done'] ? 'Kész' : 'Nincs kész' ?></span>
                         <!-- ToDo leírás -->
-                        <a class="btn btn-secondary" onclick="openDescriptionModal(event)" style="font-family: -apple-system, BlinkMacSystemFont, 
+                        <a class="btn btn-secondary" onclick="openDescriptionModal(event, <?= htmlspecialchars(json_encode($task['task'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8') ?>)" style="font-family: -apple-system, BlinkMacSystemFont,
                         Segoe UI, Roboto, Helvetica, Arial, sans-serif;">Leírás</a>
                         <!-- ToDo késznek jelölés gomb -->
                         <form action="../Backend/isDone.php" method="POST">
@@ -181,7 +182,7 @@
                         <form action="../Frontend/editToDo.php" method="post">
                             <input type="hidden" name="task_id" value="<?= intval($task['id']) ?>">
                             <button type="button" class="btn btn-secondary" style="font-family: -apple-system, BlinkMacSystemFont, 
-                            Segoe UI, Roboto, Helvetica, Arial, sans-serif;" onclick="openEditTodoModal(<?= intval($task['id']) ?>, <?= htmlspecialchars(json_encode($task['task'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8') ?>, <?= intval($task['priority_id']) ?>, <?= intval($task['category_id']) ?>)">ToDo szerkesztése</button>
+                            Segoe UI, Roboto, Helvetica, Arial, sans-serif;" onclick="openEditTodoModal(<?= intval($task['id']) ?>, <?= htmlspecialchars(json_encode($taskTitle, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8') ?>, <?= htmlspecialchars(json_encode($task['task'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8') ?>, <?= intval($task['priority_id']) ?>, <?= intval($task['category_id']) ?>)">ToDo szerkesztése</button>
                         </form>
                     </div>
                 <?php endforeach; ?>
@@ -214,10 +215,10 @@
             </div>
             <form id="taskForm" method="POST" action="../Backend/addToDo.php">
                 <label for="toDoInput">ToDo Címe:</label>
-                <input type="text" id="toDoInput" name="toDoInput"  class="form-control" required>
+                <input type="text" id="toDoInput" name="titleInput" maxlength="150" class="form-control" required>
                 <br></br>
-                <label for="editDescriptionInput">ToDo leírása:</label>
-                <textarea id="editDescriptionInput" name="descriptionInput" class="form-control" style="resize: vertical;"></textarea>
+                <label for="descriptionInput">ToDo leírása:</label>
+                <textarea id="descriptionInput" name="descriptionInput" maxlength="500" class="form-control" style="resize: vertical;"></textarea>
                 <br></br>
                 <label for="fontossagi">Fontosság:</label>
                 <select name="fontossagi" id="fontossagi" class="form-control">
@@ -268,11 +269,11 @@
             </div>
             <form id="editTodoForm" method="POST" action="../Backend/saveEdit.php">
                 <input type="hidden" name="task_id" id="editTaskId">
-                <label for="editToDoInput">ToDo szövege:</label>
-                <input type="text" id="editToDoInput" name="toDoInput" class="form-control" required>
+                <label for="editToDoInput">ToDo címe:</label>
+                <input type="text" id="editToDoInput" name="titleInput" maxlength="150" class="form-control" required>
                 <br></br>
                 <label for="editDescriptionInput">ToDo leírása:</label>
-                <textarea id="editDescriptionInput" name="descriptionInput" class="form-control" style="resize: vertical;"></textarea>
+                <textarea id="editDescriptionInput" name="descriptionInput" maxlength="500" class="form-control" style="resize: vertical;"></textarea>
                 <br></br>
                 <label for="editFontossagi">Fontosság:</label>
                 <select name="fontossagi" id="editFontossagi" class="form-control">
@@ -300,10 +301,10 @@
     <div class="modal-overlay" id="descriptionModal">
         <div class="modal">
             <div class="modal-header">
-                <h3>Az adott ToDonak a leírása</h3>
+                <h3>Leírása</h3>
             </div>
             <div class="modal-body">
-                <p id="descriptionContent">Itt jelenik meg a ToDo leírása.</p>
+                <p id="descriptionContent"></p>
             </div>
             <div class="modal-footer">
                 <button type="button" onclick="closeDescriptionModalBtn()" class="btn btn-cancel" style="margin-top: 10px;" id="closeDescriptionModalBtn" 

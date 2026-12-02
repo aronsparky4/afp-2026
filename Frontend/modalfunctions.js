@@ -42,9 +42,10 @@ window.onclick = function(event) {
     }
 }
 // ToDo szerkesztése modal
-function openEditTodoModal(taskId, taskText, priorityId, categoryId) {
+function openEditTodoModal(taskId, title, description, priorityId, categoryId) {
     document.getElementById("editTaskId").value = taskId;
-    document.getElementById("editToDoInput").value = taskText;
+    document.getElementById("editToDoInput").value = title;
+    document.getElementById("editDescriptionInput").value = description;
     document.getElementById("editFontossagi").value = priorityId;
     document.getElementById("editCategory").value = categoryId;
     document.getElementById("editTodoModal").classList.add('active');
@@ -54,8 +55,9 @@ document.getElementById("closeEditTodoModalBtn").onclick = function() {
 }
 
 // ToDo leírás
-function openDescriptionModal(event) {
+function openDescriptionModal(event, description) {
     event.preventDefault();
+    document.getElementById("descriptionContent").textContent = description;
     document.getElementById("descriptionModal").classList.add('active');
 }
 function closeDescriptionModalBtn() {
