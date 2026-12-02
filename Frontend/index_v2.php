@@ -3,6 +3,10 @@
     require_once '../Backend/auth.php';
     OnlyLoggedIn();
 
+    if (empty($_SESSION['planner_csrf_token'])) {
+        $_SESSION['planner_csrf_token'] = bin2hex(random_bytes(32));
+    }
+
     if($_SERVER["REQUEST_METHOD"] === "POST")
     {   
         $_SESSION['team_id'] = intval($_POST['team_id']) ?? NULL;
@@ -52,6 +56,79 @@
         border-radius: 4px;
         align-self: flex-start;
     }
+    .task-planner-panel {
+        position: fixed;
+        top: 90px;
+        right: 16px;
+        z-index: 1100;
+        display: none;
+        flex-direction: column;
+        width: min(360px, calc(100vw - 32px));
+        max-height: calc(100vh - 106px);
+        padding: 16px;
+        overflow: hidden;
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-hover);
+    }
+    .task-planner-panel.active {
+        display: flex;
+    }
+    .task-planner-header,
+    .task-planner-card-heading,
+    .task-planner-card-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+    .task-planner-header {
+        margin-bottom: 12px;
+    }
+    .task-planner-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin: 0;
+        padding: 2px;
+        overflow-y: auto;
+        list-style: none;
+    }
+    .task-planner-card {
+        flex: 0 0 auto;
+        cursor: default;
+    }
+    .task-planner-card-heading {
+        align-items: flex-start;
+    }
+    .task-planner-card-heading .card-title {
+        overflow-wrap: anywhere;
+    }
+    .task-planner-card-meta {
+        justify-content: flex-start;
+    }
+    .task-planner-reason {
+        display: -webkit-box;
+        overflow: hidden;
+        color: var(--text-sub);
+        font-size: 0.8rem;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+    .task-planner-note {
+        margin-top: 12px;
+        color: var(--text-sub);
+        font-size: 0.75rem;
+    }
+    @media (max-width: 600px) {
+        .task-planner-panel {
+            top: 72px;
+            right: 8px;
+            width: calc(100vw - 16px);
+            max-height: calc(100vh - 80px);
+        }
+    }
     </style>
 </head>
 <body>
@@ -68,6 +145,7 @@
         <a href="startpage.php" class="btn btn-secondary" style="text-decoration: none;"><span>Bejelentkezve: <?php echo htmlspecialchars($_SESSION['username']); ?></span></a>
         <a class="btn" href="#" onclick="openCategoryModal(event)">+ Új kategória</a>
         <a class="btn" href="#" onclick="openCategoryListModal(event)">Kategória lista</a>
+        <a class="btn" href="#" onclick="openTaskPlannerModal(event)">AI időtervező</a>
         <a href="../Backend/logout.php" class="btn">Kijelentkezés</a>
     </div>
     </header>
@@ -312,6 +390,40 @@
             </div>
         </div>
     </div>
+    <div class="modal-overlay" id="taskPlannerModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>AI időtervező</h3>
+                <span class="close" id="closeTaskPlannerModal">&times;</span>
+            </div>
+            <form id="taskPlannerForm" action="../Backend/planTasks.php" method="POST">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['planner_csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+                <label for="plannerHours">Mennyi időd van? (óra)</label>
+                <input type="number" id="plannerHours" name="budget_hours" min="0.25" max="12" step="0.25" value="3" class="form-control" required>
+                <p>A még el nem végzett feladatok címét és leírását a számítógépeden futó helyi AI modell dolgozza fel. Az adatokat nem küldjük felhőszolgáltatásnak.</p>
+                <label>
+                    <input type="checkbox" name="local_ai_consent" value="1" required>
+                    Hozzájárulok a feladatok helyi AI modellel történő feldolgozásához.
+                </label>
+                <p id="taskPlannerError" role="alert" hidden></p>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancel" id="cancelTaskPlanner">Mégse</button>
+                    <button type="submit" class="btn" id="submitTaskPlanner">Terv készítése</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <aside class="task-planner-panel" id="taskPlannerResultsPanel" aria-label="Javasolt feladatlista" aria-hidden="true">
+        <div class="task-planner-header">
+            <div>
+                <h3>Javasolt feladatlista</h3>
+                <span class="badge" id="taskPlannerTotal"></span>
+            </div>
+            <button type="button" class="btn btn-secondary" id="closeTaskPlannerResults" aria-label="Bezárás">&times;</button>
+        </div>
+        <ol class="task-planner-list" id="taskPlannerResults"></ol>
+        <p class="task-planner-note">Az időbecslések tájékoztató jellegűek.</p>
+    </aside>
 <script src="modalfunctions.js"></script>
 <script src="sitetheme.js"></script>
 </body>
