@@ -90,7 +90,7 @@ INSERT INTO `priorities` (`id`, `priority_name`, `user_id`, `team_id`) VALUES
 CREATE TABLE `tasks` (
   `id` int(11) NOT NULL,
   `user_id` int(11) NOT NULL,
-  `title` varchar(150) NOT NULL DEFAULT '',
+  `title` varchar(150) NOT NULL,
   `team_id` int(11) DEFAULT NULL,
   `task` varchar(500) NOT NULL,
   `category_id` int(50) NOT NULL,
@@ -179,7 +179,7 @@ ALTER TABLE `priorities`
 --
 ALTER TABLE `tasks`
   ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `unique_user_task` (`user_id`,`task`,`category_id`,`priority_id`),
+  ADD UNIQUE KEY `unique_user_task` (`user_id`,`title`,`task`,`category_id`,`priority_id`),
   ADD KEY `fk_Category` (`category_id`),
   ADD KEY `fk_Prioritie` (`priority_id`),
   ADD KEY `team_id` (`team_id`);
