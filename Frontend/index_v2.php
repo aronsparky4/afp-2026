@@ -182,16 +182,6 @@
                 </form>
             <?php endif; ?>
             <br>
-
-            <form action="../Backend/deleteCategory.php" method="POST">
-                 <select name="category_id" required>
-
-                    <?php foreach ($categories as $category): ?>
-                        <option value="<?php echo htmlspecialchars($category['id']); ?>"><?php echo htmlspecialchars($category['category_name']); ?></option>
-                    <?php endforeach; ?>
-                </select>
-                <button type="submit" class="btn">Kategória törlése</button>
-            </form>
             <!-- Új prioritás létrehozása -->
             <!--<form action="../Backend/createPriority.php" method="POST">
                 <input type="text" name="priorityName" placeholder="Új prioritás neve" required>
@@ -230,40 +220,42 @@
                 $lekerdezes->execute();
                 $tasks = $lekerdezes->get_result();
                 ?>
-                <?php if ($tasks->num_rows === 0): ?>
-                    <p>Nincsenek feladatok ebben a kategóriában.</p>
-                <?php endif; ?>
-                <?php foreach ($tasks as $task): ?>
-                    <?php $taskTitle = $task['title'] !== '' ? $task['title'] : $task['task']; ?>
-                    <div class="card" style='margin-bottom: 10px;'>
-                        <!-- ToDo szöveg -->
-                        <span><?= htmlspecialchars($taskTitle) ?></span>
-                        <!-- ToDo kategória és fontosság -->
-                        <span class="tag tag-feature"><?= htmlspecialchars($task['priority_name']) ?></span>
-                        <span class="tag tag-feature"><?= $task['is_done'] ? 'Kész' : 'Nincs kész' ?></span>
-                        <!-- ToDo leírás -->
-                        <a class="btn btn-secondary" onclick="openDescriptionModal(event, <?= htmlspecialchars(json_encode($task['task'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8') ?>)" style="font-family: -apple-system, BlinkMacSystemFont,
-                        Segoe UI, Roboto, Helvetica, Arial, sans-serif;">Leírás</a>
-                        <!-- ToDo késznek jelölés gomb -->
-                        <form action="../Backend/isDone.php" method="POST">
-                            <input type="hidden" name="is_done" value="<?= $task['is_done'] ? 0 : 1 ?>">
-                            <input type="hidden" name="task_id" value="<?= intval($task['id']) ?>">
-                            <button type="submit" class="btn btn-secondary" style="font-family: -apple-system, BlinkMacSystemFont, 
-                            Segoe UI, Roboto, Helvetica, Arial, sans-serif;">Késznek jelölés</button>
-                        </form>
-                        <!-- ToDo törlés gomb -->
-                        <form action="../Backend/deleteToDo.php" method="POST">
-                            <input type="hidden" name="task_id" value="<?= intval($task['id']) ?>">
-                            <button type="submit" class="btn btn-secondary" style="font-family: -apple-system, BlinkMacSystemFont, 
-                            Segoe UI, Roboto, Helvetica, Arial, sans-serif;">ToDo törlése</button>
-                        </form>
-                        <form action="../Frontend/editToDo.php" method="post">
-                            <input type="hidden" name="task_id" value="<?= intval($task['id']) ?>">
-                            <button type="button" class="btn btn-secondary" style="font-family: -apple-system, BlinkMacSystemFont, 
-                            Segoe UI, Roboto, Helvetica, Arial, sans-serif;" onclick="openEditTodoModal(<?= intval($task['id']) ?>, <?= htmlspecialchars(json_encode($taskTitle, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8') ?>, <?= htmlspecialchars(json_encode($task['task'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8') ?>, <?= intval($task['priority_id']) ?>, <?= intval($task['category_id']) ?>)">ToDo szerkesztése</button>
-                        </form>
-                    </div>
-                <?php endforeach; ?>
+                <div class="cards">
+                    <?php if ($tasks->num_rows === 0): ?>
+                        <p>Nincsenek feladatok ebben a kategóriában.</p>
+                    <?php endif; ?>
+                    <?php foreach ($tasks as $task): ?>
+                        <?php $taskTitle = $task['title'] !== '' ? $task['title'] : $task['task']; ?>
+                        <div class="card" style='margin-bottom: 10px;'>
+                            <!-- ToDo szöveg -->
+                            <span><?= htmlspecialchars($taskTitle) ?></span>
+                            <!-- ToDo kategória és fontosság -->
+                            <span class="tag tag-feature"><?= htmlspecialchars($task['priority_name']) ?></span>
+                            <span class="tag tag-feature" style=""><?= $task['is_done'] ? 'Kész' : 'Nincs kész' ?></span>
+                            <!-- ToDo leírás -->
+                            <a class="btn btn-secondary" onclick="openDescriptionModal(event, <?= htmlspecialchars(json_encode($task['task'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8') ?>)" style="font-family: -apple-system, BlinkMacSystemFont,
+                            Segoe UI, Roboto, Helvetica, Arial, sans-serif;">Leírás</a>
+                            <!-- ToDo késznek jelölés gomb -->
+                            <form action="../Backend/isDone.php" method="POST">
+                                <input type="hidden" name="is_done" value="<?= $task['is_done'] ? 0 : 1 ?>">
+                                <input type="hidden" name="task_id" value="<?= intval($task['id']) ?>">
+                                <button type="submit" class="btn btn-secondary" style="font-family: -apple-system, BlinkMacSystemFont,
+                                Segoe UI, Roboto, Helvetica, Arial, sans-serif;">Késznek jelölés</button>
+                            </form>
+                            <!-- ToDo törlés gomb -->
+                            <form action="../Backend/deleteToDo.php" method="POST">
+                                <input type="hidden" name="task_id" value="<?= intval($task['id']) ?>">
+                                <button type="submit" class="btn btn-secondary" style="font-family: -apple-system, BlinkMacSystemFont,
+                                Segoe UI, Roboto, Helvetica, Arial, sans-serif;">ToDo törlése</button>
+                            </form>
+                            <form action="../Frontend/editToDo.php" method="post">
+                                <input type="hidden" name="task_id" value="<?= intval($task['id']) ?>">
+                                <button type="button" class="btn btn-secondary" style="font-family: -apple-system, BlinkMacSystemFont,
+                                Segoe UI, Roboto, Helvetica, Arial, sans-serif;" onclick="openEditTodoModal(<?= intval($task['id']) ?>, <?= htmlspecialchars(json_encode($taskTitle, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8') ?>, <?= htmlspecialchars(json_encode($task['task'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8') ?>, <?= intval($task['priority_id']) ?>, <?= intval($task['category_id']) ?>)">ToDo szerkesztése</button>
+                            </form>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
                 <a class="btn btn-secondary" onclick="openTodoAddModal(event)" style="margin-top: 10px;">ToDo hozzáadása</a>
             </div>
         <?php endforeach; ?>
@@ -332,7 +324,14 @@
                     <li>Nincsenek kategóriák.</li>
                 <?php endif; ?>
                 <?php foreach ($categories as $category): ?>
-                    <li><?php echo htmlspecialchars($category['category_name']); ?> (<?php echo $category['task_count'] ?? 0 ?> feladat)</li>
+                    <form action="../Backend/deleteCategory.php" method="POST">
+                        <select name="category_id" class="form-control" required>
+                        <?php foreach ($categories as $category): ?>
+                            <option value="<?php echo htmlspecialchars($category['id']); ?>"><?php echo htmlspecialchars($category['category_name']); ?></option>
+                        <?php endforeach; ?>
+                        </select>
+                        <button type="submit" class="btn" style="font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif;">Kategória törlése</button>
+                    </form>
                 <?php endforeach; ?>
             </ul>
         </div>
@@ -379,7 +378,7 @@
     <div class="modal-overlay" id="descriptionModal">
         <div class="modal">
             <div class="modal-header">
-                <h3>Leírása</h3>
+                <h3>ToDo leírás</h3>
             </div>
             <div class="modal-body">
                 <p id="descriptionContent"></p>
@@ -390,6 +389,7 @@
             </div>
         </div>
     </div>
+    <!-- AI időtervező modal -->
     <div class="modal-overlay" id="taskPlannerModal">
         <div class="modal">
             <div class="modal-header">
@@ -401,14 +401,15 @@
                 <label for="plannerHours">Mennyi időd van? (óra)</label>
                 <input type="number" id="plannerHours" name="budget_hours" min="0.25" max="12" step="0.25" value="3" class="form-control" required>
                 <p>A még el nem végzett feladatok címét és leírását a számítógépeden futó helyi AI modell dolgozza fel. Az adatokat nem küldjük felhőszolgáltatásnak.</p>
-                <label>
+                <br></br>
+                <label style="font-style:italic;">
                     <input type="checkbox" name="local_ai_consent" value="1" required>
                     Hozzájárulok a feladatok helyi AI modellel történő feldolgozásához.
                 </label>
                 <p id="taskPlannerError" role="alert" hidden></p>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-cancel" id="cancelTaskPlanner">Mégse</button>
-                    <button type="submit" class="btn" id="submitTaskPlanner">Terv készítése</button>
+                    <button type="button" class="btn btn-cancel" style="font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif;" id="cancelTaskPlanner">Mégse</button>
+                    <button type="submit" class="btn" style="font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif;" id="submitTaskPlanner">Terv készítése</button>
                 </div>
             </form>
         </div>
