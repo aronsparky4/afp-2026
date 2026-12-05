@@ -54,7 +54,7 @@
             <span class="badge">V2</span>
         </div>
         <div style="display: flex; gap: 8px;">
-            <a href="changePassword.php" class="btn btn-secondary" style="text-decoration: none;"><span>Bejelentkezve: <?php echo htmlspecialchars($_SESSION['username']); ?></span></a>
+            <button type="button" class="btn btn-secondary" onclick="openModal()"><span>Bejelentkezve: <?php echo htmlspecialchars($_SESSION['username']); ?></span></button>
             <button id="theme-toggle" class="btn btn-secondary" type="button">Sötét mód</button>
             <a href="../Backend/logout.php" class="btn">Kijelentkezés</a>
         </div>
@@ -137,12 +137,12 @@
                         </form>
                         <form action="../Backend/leaveTeam.php" method="POST">
                             <input type="hidden" name="team_id" value="<?php echo htmlspecialchars($team['id']); ?>">
-                            <button type="submit" class="btn" id="leaveTeamBtn" style="font-family: -apple-system, BlinkMacSystemFont, 
+                            <button type="submit" class="btn leave-team-btn" style="font-family: -apple-system, BlinkMacSystemFont, 
                             Segoe UI, Roboto, Helvetica, Arial, sans-serif;">Csapat elhagyása</button>
                         </form>
                         <form action="../Backend/deleteTeam.php" method="POST">
                             <input type="hidden" name="team_id" value="<?php echo htmlspecialchars($team['id']); ?>">
-                            <button type="submit" class="btn" id="deleteTeamBtn" style="font-family: -apple-system, BlinkMacSystemFont, 
+                            <button type="submit" class="btn delete-team-btn" style="font-family: -apple-system, BlinkMacSystemFont, 
                             Segoe UI, Roboto, Helvetica, Arial, sans-serif;">Csapat törlése</button>
                         </form>
                     <?php endforeach; ?>
@@ -151,7 +151,7 @@
                 <?php endif; ?>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-cancel" style="margin-top: 10px;" id="closeModal">Bezárás</button>
+                <button type="button" class="btn btn-cancel" style="margin-top: 10px;" id="closeTeamsModalFooter">Bezárás</button>
             </div>
         </div>
     </div>
@@ -160,29 +160,32 @@
         document.getElementById('editModal').classList.add('active');
     }
 
-    document.getElementById('closeModal').onclick = function() {
-        document.getElementById('editModal').classList.remove('active');
-    }
-
-    window.onclick = function(event) {
-        if (event.target == document.getElementById('editModal')) {
-            document.getElementById('editModal').classList.remove('active');
-        }
-    }
-
     function openTeamsModal() {
         document.getElementById('teamsModal').classList.add('active');
     }
 
+    document.getElementById('closeModal').onclick = function() {
+        document.getElementById('editModal').classList.remove('active');
+    }
+
     document.getElementById('closeTeamsModal').onclick = function() {
         document.getElementById('teamsModal').classList.remove('active');
-    } 
-
-    window.onclick = function(event) {
-        if (event.target == document.getElementById('teamsModal')) {
-            document.getElementById('teamsModal').classList.remove('active');
-        }
     }
+
+    document.getElementById('closeTeamsModalFooter').onclick = function() {
+        document.getElementById('teamsModal').classList.remove('active');
+    }
+
+    window.addEventListener('click', function(event) {
+        var editModal = document.getElementById('editModal');
+        var teamsModal = document.getElementById('teamsModal');
+        if (event.target == editModal) {
+            editModal.classList.remove('active');
+        }
+        if (event.target == teamsModal) {
+            teamsModal.classList.remove('active');
+        }
+    });
 </script>
 <script src="sitetheme.js"></script>
 </body>
