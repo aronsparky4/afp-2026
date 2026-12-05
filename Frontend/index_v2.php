@@ -326,9 +326,7 @@
                 <?php foreach ($categories as $category): ?>
                     <form action="../Backend/deleteCategory.php" method="POST">
                         <select name="category_id" class="form-control" required>
-                        <?php foreach ($categories as $category): ?>
                             <option value="<?php echo htmlspecialchars($category['id']); ?>"><?php echo htmlspecialchars($category['category_name']); ?></option>
-                        <?php endforeach; ?>
                         </select>
                         <button type="submit" class="btn" style="font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif;">Kategória törlése</button>
                     </form>
