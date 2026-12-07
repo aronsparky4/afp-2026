@@ -243,7 +243,11 @@
                                 Segoe UI, Roboto, Helvetica, Arial, sans-serif;">Késznek jelölés</button>
                             </form>
                             <!-- ToDo törlés gomb -->
-                            <form action="../Backend/deleteToDo.php" method="POST">
+                            <form action="../Backend/deleteToDo.php" method="POST"
+                                onsubmit="return confirm(<?= htmlspecialchars(json_encode(
+                                    'Biztosan törölni szeretnéd ezt a feladatot: ' . $taskTitle . '?',
+                                    JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT
+                                ), ENT_QUOTES, 'UTF-8') ?>);">
                                 <input type="hidden" name="task_id" value="<?= intval($task['id']) ?>">
                                 <button type="submit" class="btn btn-secondary" style="font-family: -apple-system, BlinkMacSystemFont,
                                 Segoe UI, Roboto, Helvetica, Arial, sans-serif;">ToDo törlése</button>
@@ -324,7 +328,11 @@
                     <li>Nincsenek kategóriák.</li>
                 <?php endif; ?>
                 <?php foreach ($categories as $category): ?>
-                    <form action="../Backend/deleteCategory.php" method="POST">
+                    <form action="../Backend/deleteCategory.php" method="POST"
+                        onsubmit="return confirm(<?= htmlspecialchars(json_encode(
+                            'Biztosan törölni szeretnéd ezt a kategóriát: ' . $category['category_name'] . '? A benne lévő feladatok is törlődhetnek.',
+                            JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT
+                            ), ENT_QUOTES, 'UTF-8') ?>);">
                         <select name="category_id" class="form-control" required>
                             <option value="<?php echo htmlspecialchars($category['id']); ?>"><?php echo htmlspecialchars($category['category_name']); ?></option>
                         </select>
